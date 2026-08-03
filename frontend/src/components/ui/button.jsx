@@ -11,7 +11,7 @@ const buttonVariants = cva("inline-flex items-center justify-center gap-2 whites
             secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/90 shadow-md hover:shadow-lg active:scale-[0.98]",
             ghost: "hover:bg-muted hover:text-foreground",
             link: "text-primary underline-offset-4 hover:underline",
-            hero: "gradient-hero text-primary-foreground shadow-lg hover:shadow-glow hover:scale-[1.02] active:scale-[0.98] font-bold",
+            hero: "bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 hover:-translate-y-0.5 active:scale-[0.98] font-bold",
             success: "bg-success text-success-foreground hover:bg-success/90 shadow-md",
             warning: "bg-warning text-warning-foreground hover:bg-warning/90 shadow-md",
             glass: "bg-card/80 backdrop-blur-xl border border-border/50 text-foreground hover:bg-card shadow-sm",

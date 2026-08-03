@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getSchemesByRole, mockActionSteps, mockReminders } from '@/lib/mockData';
-import { FileText, ClipboardList, Bell, CheckCircle2, AlertTriangle, ArrowRight, GraduationCap, Wheat, User } from 'lucide-react';
+import { FileText, ClipboardList, Bell, CheckCircle2, AlertTriangle, ArrowRight, GraduationCap, Wheat, User, Sparkles } from 'lucide-react';
 export default function Dashboard() {
     const { user } = useAuth();
     const { t } = useLanguage();
@@ -21,51 +21,57 @@ export default function Dashboard() {
             title: 'Eligible Schemes',
             value: eligibleCount,
             icon: CheckCircle2,
-            color: 'text-success',
-            bgColor: 'bg-success/10',
             link: '/dashboard/schemes'
         },
         {
             title: 'Conditional',
             value: conditionalCount,
             icon: AlertTriangle,
-            color: 'text-warning',
-            bgColor: 'bg-warning/10',
             link: '/dashboard/schemes'
         },
         {
             title: 'Pending Actions',
             value: pendingSteps,
             icon: ClipboardList,
-            color: 'text-primary',
-            bgColor: 'bg-primary/10',
             link: '/dashboard/action-plan'
         },
         {
             title: 'Reminders',
             value: upcomingReminders,
             icon: Bell,
-            color: 'text-orange-500',
-            bgColor: 'bg-orange-500/10',
             link: '/dashboard/reminders'
         },
     ];
+    const RoleIcon = userRole === 'student' ? GraduationCap : Wheat;
     return (<DashboardLayout>
       <div className="container mx-auto px-4 py-6 md:py-8">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            {userRole === 'student' ? (<GraduationCap className="h-8 w-8 text-primary"/>) : (<Wheat className="h-8 w-8 text-primary"/>)}
-            <div>
-              <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground">
+        {/* Welcome Banner */}
+        <div className="relative mb-8 rounded-2xl bg-primary overflow-hidden">
+          <div className="pointer-events-none absolute inset-0">
+            <div className="absolute -top-20 -right-16 h-64 w-64 rounded-full border-[20px] border-white/[0.06]"/>
+            <div className="absolute bottom-6 right-32 h-2 w-2 rounded-full bg-secondary"/>
+            <div className="absolute top-8 right-1/4 h-1.5 w-1.5 rounded-full bg-white/40"/>
+          </div>
+          <div className="relative flex flex-col md:flex-row md:items-center gap-5 p-6 md:p-8">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 border border-white/15 shrink-0">
+              <RoleIcon className="h-7 w-7 text-secondary"/>
+            </div>
+            <div className="flex-1">
+              <h1 className="font-display text-2xl md:text-3xl font-extrabold text-white">
                 Welcome, {user?.name?.split(' ')[0]}!
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-white/85 mt-1">
                 {userRole === 'student'
             ? 'Discover scholarships and education schemes for your future'
             : 'Access agricultural schemes and farmer benefits'}
               </p>
             </div>
+            <Link to="/dashboard/schemes" className="shrink-0">
+              <Button variant="secondary" className="gap-2 font-bold hover-lift">
+                <Sparkles className="h-4 w-4"/>
+                {t('dashboard.viewSchemes')}
+              </Button>
+            </Link>
           </div>
         </div>
 
@@ -74,14 +80,14 @@ export default function Dashboard() {
           {quickStats.map((stat) => {
             const Icon = stat.icon;
             return (<Link key={stat.title} to={stat.link}>
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                <Card className="hover:shadow-md hover-lift transition-shadow cursor-pointer">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${stat.bgColor}`}>
-                        <Icon className={`h-5 w-5 ${stat.color}`}/>
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                        <Icon className="h-5 w-5"/>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                        <p className="font-display text-2xl font-extrabold text-foreground">{stat.value}</p>
                         <p className="text-xs text-muted-foreground">{stat.title}</p>
                       </div>
                     </div>
@@ -97,7 +103,9 @@ export default function Dashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-lg">
-                <User className="h-5 w-5"/>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <User className="h-5 w-5"/>
+                </span>
                 Complete Your Profile
               </CardTitle>
             </CardHeader>
@@ -120,7 +128,9 @@ export default function Dashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-lg">
-                <FileText className="h-5 w-5"/>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <FileText className="h-5 w-5"/>
+                </span>
                 {userRole === 'student' ? 'Student Schemes' : 'Farmer Schemes'}
               </CardTitle>
             </CardHeader>
@@ -163,15 +173,15 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {schemes.slice(0, 3).map((scheme) => (<div key={scheme.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+              {schemes.slice(0, 3).map((scheme) => (<div key={scheme.id} className="flex items-center justify-between p-3 bg-muted/50 border border-border/60 rounded-xl">
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-foreground truncate">{scheme.name}</p>
+                    <p className="font-semibold text-foreground truncate">{scheme.name}</p>
                     <p className="text-sm text-muted-foreground">{scheme.benefits}</p>
                   </div>
                   <div className="flex items-center gap-2 ml-4">
-                    <span className={`text-xs px-2 py-1 rounded-full ${scheme.status === 'eligible'
-                ? 'bg-success/10 text-success'
-                : 'bg-warning/10 text-warning'}`}>
+                    <span className={`text-xs px-2.5 py-1 rounded-full border font-semibold ${scheme.status === 'eligible'
+                ? 'bg-success/10 text-success border-success/30'
+                : 'bg-warning/10 text-warning border-warning/40'}`}>
                       {scheme.status === 'eligible' ? 'Eligible' : 'Conditional'}
                     </span>
                   </div>

@@ -102,8 +102,8 @@ export default function Reminders() {
         {/* Profile Update Notice */}
         <Card className="mb-8 border-primary/20 bg-primary/5">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full gradient-hero shrink-0">
-              <Sparkles className="h-6 w-6 text-primary-foreground"/>
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shrink-0 shadow-md">
+              <Sparkles className="h-6 w-6"/>
             </div>
             <div className="flex-1">
               <h3 className="font-semibold text-foreground">Keep Your Profile Updated</h3>

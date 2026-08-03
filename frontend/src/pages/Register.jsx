@@ -46,8 +46,8 @@ export default function Register() {
         <div className="max-w-md mx-auto">
           <Card className="border-border shadow-lg">
             <CardHeader className="text-center pb-2">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl gradient-hero">
-                <UserPlus className="h-7 w-7 text-white"/>
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow-md">
+                <UserPlus className="h-7 w-7 text-primary-foreground"/>
               </div>
               <CardTitle className="font-display text-2xl">{t('auth.register.title')}</CardTitle>
               <CardDescription>{t('auth.register.subtitle')}</CardDescription>

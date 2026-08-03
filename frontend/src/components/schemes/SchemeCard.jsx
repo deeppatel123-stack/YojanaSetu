@@ -9,7 +9,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
             icon: CheckCircle2,
             label: 'Eligible',
             variant: 'eligible',
-            bgClass: 'bg-gradient-to-br from-success/5 to-success/10 border-success/25 hover:border-success/50',
+            bgClass: 'bg-success/[0.04] border-success/25 hover:border-success/50',
             iconBg: 'bg-success/15',
             iconColor: 'text-success',
         },
@@ -17,7 +17,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
             icon: XCircle,
             label: 'Not Eligible',
             variant: 'rejected',
-            bgClass: 'bg-gradient-to-br from-destructive/5 to-destructive/10 border-destructive/25 hover:border-destructive/50',
+            bgClass: 'bg-destructive/[0.04] border-destructive/25 hover:border-destructive/50',
             iconBg: 'bg-destructive/15',
             iconColor: 'text-destructive',
         },
@@ -25,7 +25,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
             icon: AlertTriangle,
             label: 'Conditional',
             variant: 'conditional',
-            bgClass: 'bg-gradient-to-br from-warning/5 to-warning/10 border-warning/25 hover:border-warning/50',
+            bgClass: 'bg-warning/[0.04] border-warning/25 hover:border-warning/50',
             iconBg: 'bg-warning/15',
             iconColor: 'text-warning',
         },
@@ -34,7 +34,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
     const StatusIcon = config.icon;
     return (<Card className={cn("group relative overflow-hidden transition-all duration-300 hover:shadow-elevated border-2 hover-lift", config.bgClass)}>
       {/* Decorative Element */}
-      <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-primary/5 to-transparent rounded-full -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"/>
+      <div className="absolute top-0 right-0 h-20 w-20 rounded-bl-2xl bg-primary/[0.04]"/>
       
       <CardHeader className="pb-4">
         <div className="flex items-start justify-between gap-3">
@@ -72,7 +72,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
             <span className="font-bold text-primary">{scheme.relevanceScore}%</span>
           </div>
           <div className="h-2.5 bg-muted rounded-full overflow-hidden">
-            <div className="h-full gradient-hero rounded-full transition-all duration-1000 animate-progress-fill shadow-sm" style={{ width: `${scheme.relevanceScore}%` }}/>
+            <div className="h-full bg-primary rounded-full transition-all duration-1000 animate-progress-fill" style={{ width: `${scheme.relevanceScore}%` }}/>
           </div>
         </div>
 

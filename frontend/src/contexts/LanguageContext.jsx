@@ -158,6 +158,8 @@ const translations = {
         'auth.roles.student': 'Student',
         'auth.roles.farmer': 'Farmer',
         'auth.logout': 'Logout',
+        // Dashboard
+        'dashboard.viewSchemes': 'Find My Schemes',
     },
     hi: {
         // Navigation
@@ -317,6 +319,8 @@ const translations = {
         'auth.roles.student': 'छात्र',
         'auth.roles.farmer': 'किसान',
         'auth.logout': 'लॉग आउट',
+        // Dashboard
+        'dashboard.viewSchemes': 'मेरी योजनाएं खोजें',
     }
 };
 const LanguageContext = createContext(undefined);
