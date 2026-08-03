@@ -44,19 +44,18 @@ export function DashboardLayout({ children }) {
         </div>
       </header>
 
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className={cn("fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-border transform transition-transform duration-200 lg:translate-x-0 lg:static lg:inset-auto", sidebarOpen ? "translate-x-0" : "-translate-x-full")}>
-          <div className="flex flex-col h-full">
+      {/* Sidebar - fixed to viewport, never scrolls with content */}
+      <aside className={cn("fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-border transform transition-transform duration-200 overflow-hidden", sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0")}>
+        <div className="flex flex-col h-full min-h-0 overflow-hidden">
             {/* Sidebar Header */}
-            <div className="hidden lg:flex items-center gap-3 p-4 border-b border-border">
+            <div className="hidden lg:flex items-center gap-3 px-4 py-3 border-b border-border shrink-0">
               <Link to="/dashboard" className="flex items-center gap-3">
-                <Logo className="h-10 w-10 rounded-xl"/>
+                <Logo className="h-9 w-9 rounded-xl"/>
                 <div>
-                  <h1 className="font-display text-lg font-bold text-foreground">
+                  <h1 className="font-display text-lg font-bold text-foreground leading-tight">
                     YojanaSetu
                   </h1>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     For Students & Farmers
                   </p>
                 </div>
@@ -64,26 +63,26 @@ export function DashboardLayout({ children }) {
             </div>
 
             {/* User Info */}
-            <div className="p-4 border-b border-border">
-              <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                {user?.role === 'student' ? (<div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+            <div className="px-4 py-3 border-b border-border shrink-0">
+              <div className="flex items-center gap-3 p-2.5 bg-muted rounded-lg">
+                {user?.role === 'student' ? (<div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                     <GraduationCap className="h-5 w-5 text-primary"/>
-                  </div>) : (<div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                  </div>) : (<div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                     <Wheat className="h-5 w-5 text-primary"/>
                   </div>)}
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground truncate">{user?.name}</p>
-                  <p className="text-xs text-muted-foreground capitalize">{user?.role}</p>
+                  <p className="font-medium text-foreground truncate text-sm">{user?.name}</p>
+                  <p className="text-[11px] text-muted-foreground capitalize">{user?.role}</p>
                 </div>
               </div>
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 p-4 space-y-1">
+            <nav className="flex-1 px-3 py-2 space-y-0.5">
               {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
-            return (<Link key={item.path} to={item.path} onClick={() => setSidebarOpen(false)} className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors", isActive
+            return (<Link key={item.path} to={item.path} onClick={() => setSidebarOpen(false)} className={cn("flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors", isActive
                     ? "bg-primary text-primary-foreground"
                     : "text-foreground hover:bg-muted")}>
                     <Icon className="h-5 w-5"/>
@@ -93,7 +92,7 @@ export function DashboardLayout({ children }) {
             </nav>
 
             {/* Sidebar Footer */}
-            <div className="p-4 border-t border-border space-y-3">
+            <div className="px-4 py-3 border-t border-border space-y-2.5 shrink-0">
               {/* Language Toggle */}
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground flex items-center gap-2">
@@ -131,7 +130,7 @@ export function DashboardLayout({ children }) {
               </div>
 
               {/* Logout */}
-              <Button variant="outline" className="w-full gap-2" onClick={handleLogout}>
+              <Button variant="outline" size="sm" className="w-full gap-2" onClick={handleLogout}>
                 <LogOut className="h-4 w-4"/>
                 {t('auth.logout')}
               </Button>
@@ -142,10 +141,9 @@ export function DashboardLayout({ children }) {
         {/* Overlay for mobile */}
         {sidebarOpen && (<div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={() => setSidebarOpen(false)}/>)}
 
-        {/* Main Content */}
-        <main className="flex-1 min-h-screen lg:min-h-[calc(100vh)]">
+        {/* Main Content - offset for fixed sidebar on desktop */}
+        <main className="min-h-screen lg:pl-64">
           {children}
         </main>
-      </div>
     </div>);
 }
