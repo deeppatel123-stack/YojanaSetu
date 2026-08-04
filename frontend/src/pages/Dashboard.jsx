@@ -5,39 +5,41 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { getSchemesByRole, mockActionSteps, mockReminders } from '@/lib/mockData';
+import { useSchemes } from '@/contexts/SchemeContext';
+import { useProfile } from '@/contexts/ProfileContext';
 import { FileText, ClipboardList, Bell, CheckCircle2, AlertTriangle, ArrowRight, GraduationCap, Wheat, User, Sparkles } from 'lucide-react';
 export default function Dashboard() {
     const { user } = useAuth();
-    const { t } = useLanguage();
+    const { t, tr } = useLanguage();
+    const { getSchemesByRole } = useSchemes();
+    const { isProfileComplete } = useProfile();
     const userRole = user?.role || 'student';
     const schemes = getSchemesByRole(userRole);
     const eligibleCount = schemes.filter(s => s.status === 'eligible').length;
     const conditionalCount = schemes.filter(s => s.status === 'conditional').length;
-    const pendingSteps = mockActionSteps.filter(s => s.status === 'pending').length;
-    const upcomingReminders = mockReminders.filter(r => r.status === 'pending').length;
+    const completionPercent = isProfileComplete ? 100 : 30;
     const quickStats = [
         {
-            title: 'Eligible Schemes',
+            title: t('dashboard.eligibleSchemes'),
             value: eligibleCount,
             icon: CheckCircle2,
             link: '/dashboard/schemes'
         },
         {
-            title: 'Conditional',
+            title: t('dashboard.conditionalShort'),
             value: conditionalCount,
             icon: AlertTriangle,
             link: '/dashboard/schemes'
         },
         {
-            title: 'Pending Actions',
-            value: pendingSteps,
+            title: t('dashboard.pendingActions'),
+            value: 0,
             icon: ClipboardList,
             link: '/dashboard/action-plan'
         },
         {
-            title: 'Reminders',
-            value: upcomingReminders,
+            title: t('dashboard.remindersShort'),
+            value: 0,
             icon: Bell,
             link: '/dashboard/reminders'
         },
@@ -62,8 +64,8 @@ export default function Dashboard() {
               </h1>
               <p className="text-white/85 mt-1">
                 {userRole === 'student'
-            ? 'Discover scholarships and education schemes for your future'
-            : 'Access agricultural schemes and farmer benefits'}
+            ? t('dashboard.welcomeSubtitleStudent')
+            : t('dashboard.welcomeSubtitleFarmer')}
               </p>
             </div>
             <Link to="/dashboard/schemes" className="shrink-0">
@@ -106,18 +108,18 @@ export default function Dashboard() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <User className="h-5 w-5"/>
                 </span>
-                Complete Your Profile
+                {t('dashboard.completeProfileTitle')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                Complete your profile to get personalized scheme recommendations based on your details.
+                {t('dashboard.completeProfileDesc')}
               </p>
-              <Progress value={30} className="mb-4"/>
-              <p className="text-xs text-muted-foreground mb-4">30% complete</p>
+              <Progress value={completionPercent} className="mb-4"/>
+              <p className="text-xs text-muted-foreground mb-4">{t('dashboard.percentComplete').replace('{percent}', String(completionPercent))}</p>
               <Link to="/dashboard/profile">
                 <Button className="w-full gap-2">
-                  Complete Profile
+                  {t('dashboard.completeProfileTitle')}
                   <ArrowRight className="h-4 w-4"/>
                 </Button>
               </Link>
@@ -131,26 +133,26 @@ export default function Dashboard() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <FileText className="h-5 w-5"/>
                 </span>
-                {userRole === 'student' ? 'Student Schemes' : 'Farmer Schemes'}
+                {userRole === 'student' ? t('dashboard.studentSchemes') : t('dashboard.farmerSchemes')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-4">
-                We found <span className="font-semibold text-foreground">{schemes.length} schemes</span> tailored for {userRole}s like you.
+                {t('dashboard.schemesFound').replace('{count}', String(schemes.length))}
               </p>
               <div className="flex items-center gap-4 mb-4">
                 <div className="flex items-center gap-2">
                   <div className="h-3 w-3 rounded-full bg-success"/>
-                  <span className="text-sm">{eligibleCount} Eligible</span>
+                  <span className="text-sm">{eligibleCount} {t('schemes.eligible')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="h-3 w-3 rounded-full bg-warning"/>
-                  <span className="text-sm">{conditionalCount} Conditional</span>
+                  <span className="text-sm">{conditionalCount} {t('schemes.conditional')}</span>
                 </div>
               </div>
               <Link to="/dashboard/schemes">
                 <Button variant="outline" className="w-full gap-2">
-                  View All Schemes
+                  {t('dashboard.viewAllSchemes')}
                   <ArrowRight className="h-4 w-4"/>
                 </Button>
               </Link>
@@ -162,10 +164,10 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Top Recommended Schemes</CardTitle>
+              <CardTitle className="text-lg">{t('dashboard.topRecommended')}</CardTitle>
               <Link to="/dashboard/schemes">
                 <Button variant="ghost" size="sm" className="gap-1">
-                  View All
+                  {t('dashboard.viewAll')}
                   <ArrowRight className="h-4 w-4"/>
                 </Button>
               </Link>
@@ -175,14 +177,14 @@ export default function Dashboard() {
             <div className="space-y-3">
               {schemes.slice(0, 3).map((scheme) => (<div key={scheme.id} className="flex items-center justify-between p-3 bg-muted/50 border border-border/60 rounded-xl">
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-foreground truncate">{scheme.name}</p>
-                    <p className="text-sm text-muted-foreground">{scheme.benefits}</p>
+                    <p className="font-semibold text-foreground truncate">{tr(scheme.name)}</p>
+                    <p className="text-sm text-muted-foreground truncate">{tr(scheme.benefits)}</p>
                   </div>
                   <div className="flex items-center gap-2 ml-4">
                     <span className={`text-xs px-2.5 py-1 rounded-full border font-semibold ${scheme.status === 'eligible'
                 ? 'bg-success/10 text-success border-success/30'
                 : 'bg-warning/10 text-warning border-warning/40'}`}>
-                      {scheme.status === 'eligible' ? 'Eligible' : 'Conditional'}
+                      {scheme.status === 'eligible' ? t('schemes.eligible') : t('schemes.conditional')}
                     </span>
                   </div>
                 </div>))}

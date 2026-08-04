@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { ProfileForm } from '@/components/profile/ProfileForm';
@@ -7,16 +6,8 @@ import { useProfile } from '@/contexts/ProfileContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 export default function DashboardProfile() {
     const navigate = useNavigate();
-    const { setCurrentStep } = useProfile();
+    const { showSummary, completeProfile, editProfile } = useProfile();
     const { t } = useLanguage();
-    const [showSummary, setShowSummary] = useState(false);
-    const handleFormComplete = () => {
-        setShowSummary(true);
-    };
-    const handleEdit = () => {
-        setCurrentStep(0);
-        setShowSummary(false);
-    };
     const handleProceed = () => {
         navigate('/dashboard/schemes');
     };
@@ -32,7 +23,7 @@ export default function DashboardProfile() {
             </p>
           </div>
 
-          {showSummary ? (<ProfileSummary onEdit={handleEdit} onProceed={handleProceed}/>) : (<ProfileForm onComplete={handleFormComplete}/>)}
+          {showSummary ? (<ProfileSummary onEdit={editProfile} onProceed={handleProceed}/>) : (<ProfileForm onComplete={completeProfile}/>)}
         </div>
       </div>
     </DashboardLayout>);

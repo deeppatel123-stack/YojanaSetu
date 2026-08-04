@@ -7,6 +7,7 @@ import { ProfileProvider } from "@/contexts/ProfileContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { SchemeProvider } from "@/contexts/SchemeContext";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -15,32 +16,66 @@ import DashboardProfile from "./pages/DashboardProfile";
 import DashboardSchemes from "./pages/DashboardSchemes";
 import DashboardActionPlan from "./pages/DashboardActionPlan";
 import DashboardReminders from "./pages/DashboardReminders";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminSchemes from "./pages/admin/AdminSchemes";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminRegister from "./pages/admin/AdminRegister";
 import NotFound from "./pages/NotFound";
 import { Layout } from "@/components/layout/Layout";
 const queryClient = new QueryClient();
+function LoadingScreen() {
+    return (<div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    </div>);
+}
 // Protected Route wrapper
 function ProtectedRoute({ children }) {
-    const { isAuthenticated, isLoading } = useAuth();
+    const { isAuthenticated, isLoading, user } = useAuth();
     if (isLoading) {
-        return (<div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>);
+        return <LoadingScreen/>;
     }
     if (!isAuthenticated) {
         return <Navigate to="/login" replace/>;
     }
+    if (user?.role === 'admin') {
+        return <Navigate to="/admin" replace/>;
+    }
     return <>{children}</>;
 }
-// Public Route wrapper (redirects to dashboard if logged in)
-function PublicRoute({ children }) {
-    const { isAuthenticated, isLoading } = useAuth();
+// Admin Route wrapper
+function AdminRoute({ children }) {
+    const { isAuthenticated, isLoading, user } = useAuth();
     if (isLoading) {
-        return (<div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>);
+        return <LoadingScreen/>;
+    }
+    if (!isAuthenticated) {
+        return <Navigate to="/admin/login" replace/>;
+    }
+    if (user?.role !== 'admin') {
+        return <Navigate to="/dashboard" replace/>;
+    }
+    return <>{children}</>;
+}
+// Public Route wrapper (redirects to role dashboard if logged in)
+function PublicRoute({ children }) {
+    const { isAuthenticated, isLoading, user } = useAuth();
+    if (isLoading) {
+        return <LoadingScreen/>;
     }
     if (isAuthenticated) {
-        return <Navigate to="/dashboard" replace/>;
+        return <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} replace/>;
+    }
+    return <>{children}</>;
+}
+// Public Route for admin auth pages (redirect admins to /admin)
+function AdminPublicRoute({ children }) {
+    const { isAuthenticated, isLoading, user } = useAuth();
+    if (isLoading) {
+        return <LoadingScreen/>;
+    }
+    if (isAuthenticated) {
+        return <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} replace/>;
     }
     return <>{children}</>;
 }
@@ -50,6 +85,8 @@ function AppRoutes() {
       <Route path="/" element={<Layout><Landing /></Layout>}/>
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>}/>
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>}/>
+      <Route path="/admin/login" element={<AdminPublicRoute><AdminLogin /></AdminPublicRoute>}/>
+      <Route path="/admin/register" element={<AdminPublicRoute><AdminRegister /></AdminPublicRoute>}/>
       
       {/* Protected Dashboard Routes */}
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>
@@ -57,6 +94,11 @@ function AppRoutes() {
       <Route path="/dashboard/schemes" element={<ProtectedRoute><DashboardSchemes /></ProtectedRoute>}/>
       <Route path="/dashboard/action-plan" element={<ProtectedRoute><DashboardActionPlan /></ProtectedRoute>}/>
       <Route path="/dashboard/reminders" element={<ProtectedRoute><DashboardReminders /></ProtectedRoute>}/>
+      
+      {/* Admin Dashboard Routes */}
+      <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>}/>
+      <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>}/>
+      <Route path="/admin/schemes" element={<AdminRoute><AdminSchemes /></AdminRoute>}/>
       
       {/* Redirects for old routes */}
       <Route path="/profile" element={<Navigate to="/dashboard/profile" replace/>}/>
@@ -72,13 +114,15 @@ const App = () => (<QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <AccessibilityProvider>
           <AuthProvider>
-            <ProfileProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <AppRoutes />
-              </BrowserRouter>
-            </ProfileProvider>
+            <SchemeProvider>
+              <ProfileProvider>
+                <Toaster />
+                <Sonner />
+                <BrowserRouter>
+                  <AppRoutes />
+                </BrowserRouter>
+              </ProfileProvider>
+            </SchemeProvider>
           </AuthProvider>
         </AccessibilityProvider>
       </LanguageProvider>

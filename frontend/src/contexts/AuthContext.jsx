@@ -62,6 +62,29 @@ export function AuthProvider({ children }) {
         setUser(null);
         localStorage.removeItem(CURRENT_USER_KEY);
     };
+    const listUsers = () => {
+        const users = getUsers();
+        return Object.values(users).map(entry => ({ ...entry.user, hasProfile: !!localStorage.getItem(`yojanasetu_profile_${entry.user.id}`) }));
+    };
+    const deleteUser = (email) => {
+        const users = getUsers();
+        const emailLower = email.toLowerCase();
+        const entry = users[emailLower];
+        if (!entry) {
+            return { success: false, error: 'User not found' };
+        }
+        if (entry.user.id === user?.id) {
+            return { success: false, error: 'You cannot delete your own account' };
+        }
+        delete users[emailLower];
+        saveUsers(users);
+        try {
+            localStorage.removeItem(`yojanasetu_profile_${entry.user.id}`);
+        }
+        catch {
+        }
+        return { success: true };
+    };
     return (<AuthContext.Provider value={{
             user,
             isAuthenticated: !!user,
@@ -69,6 +92,8 @@ export function AuthProvider({ children }) {
             login,
             register,
             logout,
+            listUsers,
+            deleteUser,
         }}>
       {children}
     </AuthContext.Provider>);

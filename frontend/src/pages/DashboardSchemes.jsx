@@ -5,15 +5,16 @@ import { SchemeDetailModal } from '@/components/schemes/SchemeDetailModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getSchemesByRole } from '@/lib/mockData';
+import { useSchemes } from '@/contexts/SchemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Search, Filter, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 const categories = ['All', 'Agriculture', 'Education'];
 const statuses = ['All', 'eligible', 'conditional', 'rejected'];
 export default function DashboardSchemes() {
-    const { t } = useLanguage();
+    const { t, tr } = useLanguage();
     const { user } = useAuth();
+    const { getSchemesByRole } = useSchemes();
     const [selectedScheme, setSelectedScheme] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
@@ -78,7 +79,7 @@ export default function DashboardSchemes() {
             <div className="flex items-center gap-2 flex-wrap">
               <Filter className="h-4 w-4 text-muted-foreground"/>
               {categories.map((cat) => (<Button key={cat} variant={selectedCategory === cat ? 'default' : 'outline'} size="sm" onClick={() => setSelectedCategory(cat)}>
-                  {cat === 'All' ? t('schemes.all') : cat}
+                  {cat === 'All' ? t('schemes.all') : tr(cat)}
                 </Button>))}
             </div>
           </div>

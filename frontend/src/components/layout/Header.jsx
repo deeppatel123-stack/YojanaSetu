@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ChevronRight, Globe, Type, Plus, Minus, LogIn, LogOut, GraduationCap, Wheat } from 'lucide-react';
+import { Menu, X, ChevronRight, Globe, Type, Plus, Minus, LogIn, LogOut, GraduationCap, Wheat, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -64,9 +64,11 @@ export function Header() {
 
           {/* Auth Buttons */}
           {isAuthenticated ? (<div className="flex items-center gap-2">
-              <Link to="/dashboard">
+              <Link to={user?.role === 'admin' ? '/admin' : '/dashboard'}>
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-lg hover:bg-muted/80 transition-colors cursor-pointer">
-                  {user?.role === 'student' ? (<GraduationCap className="h-4 w-4 text-primary"/>) : (<Wheat className="h-4 w-4 text-primary"/>)}
+                  {user?.role === 'admin'
+            ? (<ShieldCheck className="h-4 w-4 text-primary"/>)
+            : user?.role === 'student' ? (<GraduationCap className="h-4 w-4 text-primary"/>) : (<Wheat className="h-4 w-4 text-primary"/>)}
                   <span className="text-sm font-medium text-foreground">{user?.name?.split(' ')[0]}</span>
                 </div>
               </Link>
@@ -75,10 +77,14 @@ export function Header() {
                 {t('auth.logout')}
               </Button>
             </div>) : (<div className="flex items-center gap-2">
+              <Link to="/admin/login" className="flex items-center gap-1.5 px-2 py-1.5 text-sm text-muted-foreground hover:text-primary transition-colors" title={t('auth.adminLink')}>
+                <ShieldCheck className="h-4 w-4"/>
+                <span className="hidden lg:inline">{t('auth.adminLink')}</span>
+              </Link>
               <Link to="/login">
                 <Button variant="outline" size="sm" className="gap-2">
                   <LogIn className="h-4 w-4"/>
-                  Sign In
+                  {t('auth.login.button')}
                 </Button>
               </Link>
               <Link to="/register">
@@ -140,9 +146,9 @@ export function Header() {
             {/* Mobile Auth */}
             <div className="pt-2 border-t border-border space-y-2">
               {isAuthenticated ? (<>
-                  <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                  <Link to={user?.role === 'admin' ? '/admin' : '/dashboard'} onClick={() => setMobileMenuOpen(false)}>
                     <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-lg">
-                      {user?.role === 'student' ? (<GraduationCap className="h-4 w-4 text-primary"/>) : (<Wheat className="h-4 w-4 text-primary"/>)}
+                      {user?.role === 'student' ? (<GraduationCap className="h-4 w-4 text-primary"/>) : user?.role === 'admin' ? (<ShieldCheck className="h-4 w-4 text-primary"/>) : (<Wheat className="h-4 w-4 text-primary"/>)}
                       <span className="text-sm font-medium text-foreground">{user?.name}</span>
                       <span className="text-xs text-muted-foreground capitalize">({user?.role})</span>
                     </div>
@@ -152,10 +158,16 @@ export function Header() {
                     {t('auth.logout')}
                   </Button>
                 </>) : (<>
+                  <Link to="/admin/login" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="ghost" size="lg" className="w-full gap-2 text-muted-foreground">
+                      <ShieldCheck className="h-4 w-4"/>
+                      {t('auth.adminLink')}
+                    </Button>
+                  </Link>
                   <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="outline" size="lg" className="w-full gap-2">
                       <LogIn className="h-4 w-4"/>
-                      Sign In
+                      {t('auth.login.button')}
                     </Button>
                   </Link>
                   <Link to="/register" onClick={() => setMobileMenuOpen(false)}>

@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { LogIn, Mail, Lock, AlertCircle } from 'lucide-react';
+import { LogIn, Mail, Lock, AlertCircle, ShieldCheck } from 'lucide-react';
 export default function Login() {
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -52,7 +52,7 @@ export default function Login() {
                     <Mail className="h-4 w-4"/>
                     {t('auth.email')}
                   </Label>
-                  <Input id="email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required/>
+                  <Input id="email" type="email" placeholder={t('auth.placeholderEmail')} value={email} onChange={(e) => setEmail(e.target.value)} required/>
                 </div>
 
                 <div className="space-y-2">
@@ -60,11 +60,11 @@ export default function Login() {
                     <Lock className="h-4 w-4"/>
                     {t('auth.password')}
                   </Label>
-                  <Input id="password" type="password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required/>
+                  <Input id="password" type="password" placeholder={t('auth.placeholderPassword')} value={password} onChange={(e) => setPassword(e.target.value)} required/>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? 'Logging in...' : t('auth.login.button')}
+                  {isLoading ? t('auth.loggingIn') : t('auth.login.button')}
                 </Button>
               </form>
 
@@ -72,6 +72,11 @@ export default function Login() {
                 {t('auth.login.noAccount')}{' '}
                 <Link to="/register" className="text-primary font-medium hover:underline">
                   {t('auth.login.registerLink')}
+                </Link>
+                <span className="mx-2 text-muted-foreground/40">·</span>
+                <Link to="/admin/login" className="flex items-center justify-center gap-1 text-muted-foreground hover:text-primary hover:underline mt-1">
+                  <ShieldCheck className="h-3.5 w-3.5"/>
+                  {t('auth.adminLink')}
                 </Link>
               </div>
             </CardContent>

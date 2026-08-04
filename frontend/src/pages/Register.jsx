@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { UserPlus, Mail, Lock, User, GraduationCap, Wheat, AlertCircle } from 'lucide-react';
+import { UserPlus, Mail, Lock, User, GraduationCap, Wheat, AlertCircle, ShieldCheck } from 'lucide-react';
 export default function Register() {
     const navigate = useNavigate();
     const { register } = useAuth();
@@ -24,11 +24,11 @@ export default function Register() {
         e.preventDefault();
         setError('');
         if (password !== confirmPassword) {
-            setError('Passwords do not match');
+            setError(t('auth.passwordMismatch'));
             return;
         }
         if (password.length < 6) {
-            setError('Password must be at least 6 characters');
+            setError(t('auth.passwordTooShort'));
             return;
         }
         setIsLoading(true);
@@ -64,7 +64,7 @@ export default function Register() {
                     <User className="h-4 w-4"/>
                     {t('auth.name')}
                   </Label>
-                  <Input id="name" type="text" placeholder="Enter your full name" value={name} onChange={(e) => setName(e.target.value)} required/>
+                  <Input id="name" type="text" placeholder={t('auth.placeholderName')} value={name} onChange={(e) => setName(e.target.value)} required/>
                 </div>
 
                 <div className="space-y-2">
@@ -72,7 +72,7 @@ export default function Register() {
                     <Mail className="h-4 w-4"/>
                     {t('auth.email')}
                   </Label>
-                  <Input id="email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required/>
+                  <Input id="email" type="email" placeholder={t('auth.placeholderEmail')} value={email} onChange={(e) => setEmail(e.target.value)} required/>
                 </div>
 
                 <div className="space-y-3">
@@ -100,7 +100,7 @@ export default function Register() {
                     <Lock className="h-4 w-4"/>
                     {t('auth.password')}
                   </Label>
-                  <Input id="password" type="password" placeholder="Create a password (min 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required/>
+                  <Input id="password" type="password" placeholder={t('auth.placeholderCreatePassword')} value={password} onChange={(e) => setPassword(e.target.value)} required/>
                 </div>
 
                 <div className="space-y-2">
@@ -108,11 +108,11 @@ export default function Register() {
                     <Lock className="h-4 w-4"/>
                     {t('auth.confirmPassword')}
                   </Label>
-                  <Input id="confirmPassword" type="password" placeholder="Confirm your password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required/>
+                  <Input id="confirmPassword" type="password" placeholder={t('auth.placeholderConfirmPassword')} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required/>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? 'Creating account...' : t('auth.register.button')}
+                  {isLoading ? t('auth.creatingAccount') : t('auth.register.button')}
                 </Button>
               </form>
 
@@ -120,6 +120,11 @@ export default function Register() {
                 {t('auth.register.hasAccount')}{' '}
                 <Link to="/login" className="text-primary font-medium hover:underline">
                   {t('auth.register.loginLink')}
+                </Link>
+                <span className="mx-2 text-muted-foreground/40">·</span>
+                <Link to="/admin/login" className="flex items-center justify-center gap-1 text-muted-foreground hover:text-primary hover:underline mt-1">
+                  <ShieldCheck className="h-3.5 w-3.5"/>
+                  {t('auth.adminLink')}
                 </Link>
               </div>
             </CardContent>

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { useLanguage } from '@/contexts/LanguageContext';
 export function Footer() {
@@ -17,6 +19,10 @@ export function Footer() {
             <a href="#" className="hover:text-primary transition-colors">{t('footer.privacy')}</a>
             <a href="#" className="hover:text-primary transition-colors">{t('footer.terms')}</a>
             <a href="#" className="hover:text-primary transition-colors">{t('footer.help')}</a>
+            <Link to="/admin/login" className="flex items-center gap-1.5 hover:text-primary transition-colors">
+              <ShieldCheck className="h-4 w-4"/>
+              {t('footer.adminPortal')}
+            </Link>
           </div>
         </div>
         
