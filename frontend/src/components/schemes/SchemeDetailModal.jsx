@@ -3,27 +3,29 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, } from '@/components/ui/dialog';
 import { CheckCircle2, XCircle, AlertTriangle, FileText, Check, X, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 export function SchemeDetailModal({ scheme, open, onClose }) {
+    const { t, tr } = useLanguage();
     if (!scheme)
         return null;
     const statusConfig = {
         eligible: {
             icon: CheckCircle2,
-            label: 'Eligible',
+            labelKey: 'schemes.eligible',
             variant: 'eligible',
             textClass: 'text-success',
             bgClass: 'bg-success/10',
         },
         rejected: {
             icon: XCircle,
-            label: 'Not Eligible',
+            labelKey: 'schemes.notEligible',
             variant: 'rejected',
             textClass: 'text-destructive',
             bgClass: 'bg-destructive/10',
         },
         conditional: {
             icon: AlertTriangle,
-            label: 'Conditional',
+            labelKey: 'schemes.conditional',
             variant: 'conditional',
             textClass: 'text-warning',
             bgClass: 'bg-warning/10',
@@ -38,12 +40,12 @@ export function SchemeDetailModal({ scheme, open, onClose }) {
         <DialogHeader>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <Badge variant="category" className="mb-2">{scheme.category}</Badge>
-              <DialogTitle className="font-display text-2xl">{scheme.name}</DialogTitle>
+              <Badge variant="category" className="mb-2">{tr(scheme.category)}</Badge>
+              <DialogTitle className="font-display text-2xl">{tr(scheme.name)}</DialogTitle>
             </div>
             <Badge variant={config.variant} className="flex items-center gap-1.5 shrink-0">
               <StatusIcon className="h-4 w-4"/>
-              {config.label}
+              {t(config.labelKey)}
             </Badge>
           </div>
         </DialogHeader>
@@ -51,31 +53,31 @@ export function SchemeDetailModal({ scheme, open, onClose }) {
         <div className="space-y-6 mt-4">
           {/* Description */}
           <div>
-            <h4 className="font-semibold text-foreground mb-2">About this Scheme</h4>
-            <p className="text-muted-foreground">{scheme.description}</p>
+            <h4 className="font-semibold text-foreground mb-2">{t('schemes.aboutThisScheme')}</h4>
+            <p className="text-muted-foreground">{tr(scheme.description)}</p>
           </div>
 
           {/* Benefits */}
           <div className={cn("p-4 rounded-lg", config.bgClass)}>
             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
               <Info className="h-4 w-4"/>
-              Benefits
+              {t('schemes.benefits')}
             </h4>
-            <p className={cn("font-medium", config.textClass)}>{scheme.benefits}</p>
+            <p className={cn("font-medium", config.textClass)}>{tr(scheme.benefits)}</p>
           </div>
 
           {/* Eligibility Decision */}
           <div className="border border-border rounded-lg p-4">
             <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
               <StatusIcon className={cn("h-5 w-5", config.textClass)}/>
-              Eligibility Decision
+              {t('schemes.eligibilityDecision')}
             </h4>
-            <p className="text-muted-foreground">{scheme.reason}</p>
+            <p className="text-muted-foreground">{tr(scheme.reason)}</p>
             
             {scheme.conditionalNote && (<div className="mt-4 p-3 bg-warning/10 border border-warning/20 rounded-lg">
                 <p className="text-sm text-warning font-medium">
                   <AlertTriangle className="h-4 w-4 inline mr-2"/>
-                  {scheme.conditionalNote}
+                  {tr(scheme.conditionalNote)}
                 </p>
               </div>)}
           </div>
@@ -85,10 +87,10 @@ export function SchemeDetailModal({ scheme, open, onClose }) {
             <div className="flex items-center justify-between mb-4">
               <h4 className="font-semibold text-foreground flex items-center gap-2">
                 <FileText className="h-5 w-5 text-primary"/>
-                Required Documents
+                {t('schemes.requiredDocuments')}
               </h4>
               <span className="text-sm text-muted-foreground">
-                {availableCount} of {totalCount} available
+                {t('schemes.availableOf').replace('{available}', availableCount).replace('{total}', totalCount)}
               </span>
             </div>
             
@@ -99,12 +101,12 @@ export function SchemeDetailModal({ scheme, open, onClose }) {
                   <div className="flex items-center gap-3">
                     {doc.available ? (<Check className="h-5 w-5 text-success"/>) : (<X className="h-5 w-5 text-muted-foreground"/>)}
                     <span className={cn("font-medium", doc.available ? "text-foreground" : "text-muted-foreground")}>
-                      {doc.name}
+                      {tr(doc.name)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {doc.mandatory && (<Badge variant="destructive" className="text-xs">Required</Badge>)}
-                    {doc.available ? (<Badge variant="success" className="text-xs">Available</Badge>) : (<Badge variant="secondary" className="text-xs">Missing</Badge>)}
+                    {doc.mandatory && (<Badge variant="destructive" className="text-xs">{t('schemes.required')}</Badge>)}
+                    {doc.available ? (<Badge variant="success" className="text-xs">{t('schemes.available')}</Badge>) : (<Badge variant="secondary" className="text-xs">{t('schemes.missing')}</Badge>)}
                   </div>
                 </div>))}
             </div>
@@ -113,10 +115,10 @@ export function SchemeDetailModal({ scheme, open, onClose }) {
           {/* Actions */}
           <div className="flex gap-3 pt-4 border-t border-border">
             <Button variant="outline" onClick={onClose} className="flex-1">
-              Close
+              {t('schemes.close')}
             </Button>
             {scheme.status !== 'rejected' && (<Button variant="hero" className="flex-1">
-                Start Application
+                {t('schemes.startApplication')}
               </Button>)}
           </div>
         </div>

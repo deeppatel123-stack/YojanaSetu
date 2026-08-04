@@ -9,12 +9,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from '
 import { indianStates, incomeRanges, categories, educationLevels, familyStatuses, studentCourses, landHoldings, farmingTypes, } from '@/lib/mockData';
 import { User, MapPin, Wallet, Briefcase, GraduationCap, Users, Accessibility, ChevronRight, ChevronLeft, Wheat } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 const formSteps = [
-    { id: 'personal', title: 'Personal Details', icon: User },
-    { id: 'location', title: 'Location & Income', icon: MapPin },
-    { id: 'details', title: 'Role Details', icon: Briefcase },
+    { id: 'personal', titleKey: 'profile.step.personal', icon: User },
+    { id: 'location', titleKey: 'profile.step.location', icon: MapPin },
+    { id: 'details', titleKey: 'profile.step.occupation', icon: Briefcase },
 ];
 export function ProfileForm({ onComplete }) {
+    const { t, tr } = useLanguage();
     const { profile, updateProfile, currentStep, setCurrentStep } = useProfile();
     const { user } = useAuth();
     // Set occupation from user role
@@ -51,7 +53,7 @@ export function ProfileForm({ onComplete }) {
                         ? "bg-success/10 text-success"
                         : "bg-muted text-muted-foreground")}>
                 <StepIcon className="h-4 w-4"/>
-                <span className="hidden sm:inline font-medium">{step.title}</span>
+                <span className="hidden sm:inline font-medium">{t(step.titleKey)}</span>
               </button>
               {index < formSteps.length - 1 && (<div className={cn("w-8 h-0.5 mx-2", isComplete ? "bg-success" : "bg-muted")}/>)}
             </div>);
@@ -60,40 +62,40 @@ export function ProfileForm({ onComplete }) {
 
       {/* Form Content */}
       <div className="bg-card rounded-xl border border-border p-6 shadow-card animate-fade-in">
-        {currentStep === 0 && (<div className="space-y-6">
+{currentStep === 0 && (<div className="space-y-6">
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="age">Age</Label>
-                <Input id="age" type="number" placeholder="Enter your age" value={profile.age || ''} onChange={(e) => updateProfile({ age: parseInt(e.target.value) || 0 })} min={1} max={120}/>
+                <Label htmlFor="age">{t('profile.age')}</Label>
+                <Input id="age" type="number" placeholder={t('profile.placeholderAge')} value={profile.age || ''} onChange={(e) => updateProfile({ age: parseInt(e.target.value) || 0 })} min={1} max={120}/>
               </div>
               
               <div className="space-y-2">
-                <Label>Gender</Label>
+                <Label>{t('profile.gender')}</Label>
                 <RadioGroup value={profile.gender} onValueChange={(value) => updateProfile({ gender: value })} className="flex gap-4">
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="male" id="male"/>
-                    <Label htmlFor="male" className="cursor-pointer">Male</Label>
+                    <Label htmlFor="male" className="cursor-pointer">{t('profile.gender.male')}</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="female" id="female"/>
-                    <Label htmlFor="female" className="cursor-pointer">Female</Label>
+                    <Label htmlFor="female" className="cursor-pointer">{t('profile.gender.female')}</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="other" id="other"/>
-                    <Label htmlFor="other" className="cursor-pointer">Other</Label>
+                    <Label htmlFor="other" className="cursor-pointer">{t('profile.gender.other')}</Label>
                   </div>
                 </RadioGroup>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Category</Label>
+              <Label>{t('profile.category')}</Label>
               <Select value={profile.category} onValueChange={(value) => updateProfile({ category: value })}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select your category"/>
+                  <SelectValue placeholder={t('profile.placeholderCategory')}/>
                 </SelectTrigger>
                 <SelectContent>
-                  {categories.map((cat) => (<SelectItem key={cat} value={cat}>{cat}</SelectItem>))}
+                  {categories.map((cat) => (<SelectItem key={cat} value={cat}>{tr(cat)}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -102,8 +104,8 @@ export function ProfileForm({ onComplete }) {
               <div className="flex items-center gap-3">
                 <Accessibility className="h-5 w-5 text-muted-foreground"/>
                 <div>
-                  <Label htmlFor="disability" className="cursor-pointer">Person with Disability</Label>
-                  <p className="text-xs text-muted-foreground">Select if applicable for special schemes</p>
+                  <Label htmlFor="disability" className="cursor-pointer">{t('profile.disability')}</Label>
+                  <p className="text-xs text-muted-foreground">{t('profile.disability.desc')}</p>
                 </div>
               </div>
               <Switch id="disability" checked={profile.disability} onCheckedChange={(checked) => updateProfile({ disability: checked })}/>
@@ -114,14 +116,14 @@ export function ProfileForm({ onComplete }) {
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <MapPin className="h-4 w-4"/>
-                State
+                {t('profile.state')}
               </Label>
               <Select value={profile.state} onValueChange={(value) => updateProfile({ state: value })}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select your state"/>
+                  <SelectValue placeholder={t('profile.placeholderState')}/>
                 </SelectTrigger>
                 <SelectContent>
-                  {indianStates.map((state) => (<SelectItem key={state} value={state}>{state}</SelectItem>))}
+                  {indianStates.map((state) => (<SelectItem key={state} value={state}>{tr(state)}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -129,14 +131,14 @@ export function ProfileForm({ onComplete }) {
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <Wallet className="h-4 w-4"/>
-                Annual Family Income
+                {t('profile.income')}
               </Label>
               <Select value={profile.incomeRange} onValueChange={(value) => updateProfile({ incomeRange: value })}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select income range"/>
+                  <SelectValue placeholder={t('profile.placeholderIncome')}/>
                 </SelectTrigger>
                 <SelectContent>
-                  {incomeRanges.map((range) => (<SelectItem key={range} value={range}>{range}</SelectItem>))}
+                  {incomeRanges.map((range) => (<SelectItem key={range} value={range}>{tr(range)}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -148,10 +150,12 @@ export function ProfileForm({ onComplete }) {
               {userRole === 'student' ? (<GraduationCap className="h-6 w-6 text-primary"/>) : (<Wheat className="h-6 w-6 text-primary"/>)}
               <div>
                 <p className="font-medium text-foreground">
-                  {userRole === 'student' ? 'Student Profile' : 'Farmer Profile'}
+                  {userRole === 'student' ? t('profile.studentProfile') : t('profile.farmerProfile')}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Complete your {userRole} details for personalized scheme matching
+                  {userRole === 'student'
+                ? t('profile.roleDetailsDesc.student')
+                : t('profile.roleDetailsDesc.farmer')}
                 </p>
               </div>
             </div>
@@ -161,14 +165,14 @@ export function ProfileForm({ onComplete }) {
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2">
                     <GraduationCap className="h-4 w-4"/>
-                    Current Course/Class
+                    {t('profile.currentCourseLabel')}
                   </Label>
                   <Select value={profile.currentCourse || ''} onValueChange={(value) => updateProfile({ currentCourse: value })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select your current course"/>
+                      <SelectValue placeholder={t('profile.placeholderCourse')}/>
                     </SelectTrigger>
                     <SelectContent>
-                      {studentCourses.map((course) => (<SelectItem key={course} value={course}>{course}</SelectItem>))}
+                      {studentCourses.map((course) => (<SelectItem key={course} value={course}>{tr(course)}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -176,14 +180,14 @@ export function ProfileForm({ onComplete }) {
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2">
                     <GraduationCap className="h-4 w-4"/>
-                    Education Level
+                    {t('profile.education')}
                   </Label>
                   <Select value={profile.education} onValueChange={(value) => updateProfile({ education: value })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select education level"/>
+                      <SelectValue placeholder={t('profile.placeholderEducation')}/>
                     </SelectTrigger>
                     <SelectContent>
-                      {educationLevels.map((edu) => (<SelectItem key={edu} value={edu}>{edu}</SelectItem>))}
+                      {educationLevels.map((edu) => (<SelectItem key={edu} value={edu}>{tr(edu)}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -194,14 +198,14 @@ export function ProfileForm({ onComplete }) {
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2">
                     <Wheat className="h-4 w-4"/>
-                    Land Holding
+                    {t('profile.landHoldingLabel')}
                   </Label>
                   <Select value={profile.landHolding || ''} onValueChange={(value) => updateProfile({ landHolding: value })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select land holding category"/>
+                      <SelectValue placeholder={t('profile.placeholderLandHolding')}/>
                     </SelectTrigger>
                     <SelectContent>
-                      {landHoldings.map((holding) => (<SelectItem key={holding} value={holding}>{holding}</SelectItem>))}
+                      {landHoldings.map((holding) => (<SelectItem key={holding} value={holding}>{tr(holding)}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -209,14 +213,14 @@ export function ProfileForm({ onComplete }) {
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2">
                     <Wheat className="h-4 w-4"/>
-                    Type of Farming
+                    {t('profile.farmingTypeLabel')}
                   </Label>
                   <Select value={profile.farmingType || ''} onValueChange={(value) => updateProfile({ farmingType: value })}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select farming type"/>
+                      <SelectValue placeholder={t('profile.placeholderFarmingType')}/>
                     </SelectTrigger>
                     <SelectContent>
-                      {farmingTypes.map((type) => (<SelectItem key={type} value={type}>{type}</SelectItem>))}
+                      {farmingTypes.map((type) => (<SelectItem key={type} value={type}>{tr(type)}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -225,14 +229,14 @@ export function ProfileForm({ onComplete }) {
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <Users className="h-4 w-4"/>
-                Family Status
+                {t('profile.familyStatus')}
               </Label>
               <Select value={profile.familyStatus} onValueChange={(value) => updateProfile({ familyStatus: value })}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select family status"/>
+                  <SelectValue placeholder={t('profile.placeholderFamilyStatus')}/>
                 </SelectTrigger>
                 <SelectContent>
-                  {familyStatuses.map((status) => (<SelectItem key={status} value={status}>{status}</SelectItem>))}
+                  {familyStatuses.map((status) => (<SelectItem key={status} value={status}>{tr(status)}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -243,10 +247,10 @@ export function ProfileForm({ onComplete }) {
       <div className="flex justify-between gap-4">
         <Button variant="outline" onClick={handleBack} disabled={currentStep === 0} className="gap-2">
           <ChevronLeft className="h-4 w-4"/>
-          Back
+          {t('profile.back')}
         </Button>
         <Button variant="hero" onClick={handleNext} className="gap-2">
-          {currentStep === formSteps.length - 1 ? 'Complete Profile' : 'Next Step'}
+          {currentStep === formSteps.length - 1 ? t('profile.complete') : t('profile.next')}
           <ChevronRight className="h-4 w-4"/>
         </Button>
       </div>

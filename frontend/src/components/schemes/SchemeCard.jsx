@@ -3,11 +3,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { CheckCircle2, XCircle, AlertTriangle, ChevronRight, TrendingUp, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 export function SchemeCard({ scheme, onViewDetails }) {
+    const { t, tr } = useLanguage();
     const statusConfig = {
         eligible: {
             icon: CheckCircle2,
-            label: 'Eligible',
+            labelKey: 'schemes.eligible',
             variant: 'eligible',
             bgClass: 'bg-success/[0.04] border-success/25 hover:border-success/50',
             iconBg: 'bg-success/15',
@@ -15,7 +17,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
         },
         rejected: {
             icon: XCircle,
-            label: 'Not Eligible',
+            labelKey: 'schemes.notEligible',
             variant: 'rejected',
             bgClass: 'bg-destructive/[0.04] border-destructive/25 hover:border-destructive/50',
             iconBg: 'bg-destructive/15',
@@ -23,7 +25,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
         },
         conditional: {
             icon: AlertTriangle,
-            label: 'Conditional',
+            labelKey: 'schemes.conditional',
             variant: 'conditional',
             bgClass: 'bg-warning/[0.04] border-warning/25 hover:border-warning/50',
             iconBg: 'bg-warning/15',
@@ -39,9 +41,9 @@ export function SchemeCard({ scheme, onViewDetails }) {
       <CardHeader className="pb-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <Badge variant="category" className="mb-3 text-xs">{scheme.category}</Badge>
+            <Badge variant="category" className="mb-3 text-xs">{tr(scheme.category)}</Badge>
             <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-              {scheme.name}
+              {tr(scheme.name)}
             </h3>
           </div>
           <div className={cn("flex items-center justify-center h-10 w-10 rounded-xl shrink-0 transition-transform group-hover:scale-110", config.iconBg)}>
@@ -52,14 +54,14 @@ export function SchemeCard({ scheme, onViewDetails }) {
       
       <CardContent className="space-y-5">
         <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-          {scheme.description}
+          {tr(scheme.description)}
         </p>
         
         <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-xl">
           <Sparkles className="h-4 w-4 text-secondary shrink-0"/>
           <div className="flex-1 min-w-0">
-            <span className="text-xs text-muted-foreground">Benefits</span>
-            <p className="text-sm font-semibold text-foreground truncate">{scheme.benefits}</p>
+            <span className="text-xs text-muted-foreground">{t('schemes.benefits')}</span>
+            <p className="text-sm font-semibold text-foreground truncate">{tr(scheme.benefits)}</p>
           </div>
         </div>
         
@@ -67,7 +69,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary"/>
-              <span className="font-medium text-foreground">Match Score</span>
+              <span className="font-medium text-foreground">{t('schemes.matchScore')}</span>
             </div>
             <span className="font-bold text-primary">{scheme.relevanceScore}%</span>
           </div>
@@ -78,13 +80,13 @@ export function SchemeCard({ scheme, onViewDetails }) {
 
         <Badge variant={config.variant} className="w-full justify-center py-2 text-sm font-semibold">
           <StatusIcon className="h-4 w-4 mr-2"/>
-          {config.label}
+          {t(config.labelKey)}
         </Badge>
       </CardContent>
       
       <CardFooter className="pt-0 pb-5">
         <Button variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-300 font-semibold" onClick={() => onViewDetails(scheme)}>
-          View Details
+          {t('schemes.viewDetails')}
           <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform"/>
         </Button>
       </CardFooter>
