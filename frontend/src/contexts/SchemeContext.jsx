@@ -1,31 +1,37 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { studentSchemes, farmerSchemes } from '@/lib/mockData';
+import { fetchApi } from '@/lib/api';
+
 const SchemeContext = createContext(undefined);
-const SCHEMES_STORAGE_KEY = 'yojanasetu_schemes';
 const seedSchemes = [...studentSchemes, ...farmerSchemes];
-const loadSchemes = () => {
-    try {
-        const stored = localStorage.getItem(SCHEMES_STORAGE_KEY);
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                return parsed;
-            }
-        }
-    }
-    catch {
-    }
-    return seedSchemes;
-};
+
 export function SchemeProvider({ children }) {
-    const [schemes, setSchemes] = useState(loadSchemes);
-    useEffect(() => {
+    const [schemes, setSchemes] = useState(seedSchemes);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const loadSchemes = useCallback(async () => {
+        setIsLoading(true);
         try {
-            localStorage.setItem(SCHEMES_STORAGE_KEY, JSON.stringify(schemes));
+            const data = await fetchApi('/schemes');
+            if (data.success && Array.isArray(data.schemes) && data.schemes.length > 0) {
+                // Map MongoDB scheme fields (_id / schemeId) to id for UI compatibility
+                const formatted = data.schemes.map(s => ({
+                    ...s,
+                    id: s.id || s.schemeId || s._id,
+                }));
+                setSchemes(formatted);
+            }
+        } catch {
+            setSchemes(seedSchemes);
+        } finally {
+            setIsLoading(false);
         }
-        catch {
-        }
-    }, [schemes]);
+    }, []);
+
+    useEffect(() => {
+        loadSchemes();
+    }, [loadSchemes]);
+
     const getSchemesByRole = useCallback((role) => {
         if (role === 'student') {
             return schemes.filter(s => s.targetGroup === 'student');
@@ -35,31 +41,96 @@ export function SchemeProvider({ children }) {
         }
         return schemes;
     }, [schemes]);
-    const addScheme = (scheme) => {
-        const newScheme = { ...scheme, id: scheme.id || `s_${Date.now()}` };
-        setSchemes(prev => [...prev, newScheme]);
-        return newScheme;
+
+    const addScheme = async (schemeData) => {
+        try {
+            const data = await fetchApi('/schemes', {
+                method: 'POST',
+                body: JSON.stringify(schemeData),
+            });
+            if (data.success && data.scheme) {
+                const newScheme = {
+                    ...data.scheme,
+                    id: data.scheme.id || data.scheme.schemeId || data.scheme._id,
+                };
+                setSchemes(prev => [newScheme, ...prev]);
+                return newScheme;
+            }
+        } catch (err) {
+            console.error('Add scheme failed:', err);
+        }
+        // Fallback local add if server error
+        const fallback = { ...schemeData, id: schemeData.id || `s_${Date.now()}` };
+        setSchemes(prev => [fallback, ...prev]);
+        return fallback;
     };
-    const updateScheme = (id, updates) => {
-        setSchemes(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
+
+    const updateScheme = async (id, updates) => {
+        try {
+            const data = await fetchApi(`/schemes/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(updates),
+            });
+            if (data.success && data.scheme) {
+                const updated = {
+                    ...data.scheme,
+                    id: data.scheme.id || data.scheme.schemeId || data.scheme._id,
+                };
+                setSchemes(prev => prev.map(s => (s.id === id || s._id === id || s.schemeId === id) ? updated : s));
+                return;
+            }
+        } catch (err) {
+            console.error('Update scheme failed:', err);
+        }
+        setSchemes(prev => prev.map(s => (s.id === id || s._id === id || s.schemeId === id) ? { ...s, ...updates } : s));
     };
-    const deleteScheme = (id) => {
-        setSchemes(prev => prev.filter(s => s.id !== id));
+
+    const deleteScheme = async (id) => {
+        try {
+            await fetchApi(`/schemes/${id}`, {
+                method: 'DELETE',
+            });
+        } catch (err) {
+            console.error('Delete scheme failed:', err);
+        }
+        setSchemes(prev => prev.filter(s => s.id !== id && s._id !== id && s.schemeId !== id));
     };
-    const resetSchemes = () => {
+
+    const resetSchemes = async () => {
+        try {
+            const data = await fetchApi('/schemes/reset', {
+                method: 'POST',
+            });
+            if (data.success && Array.isArray(data.schemes)) {
+                const formatted = data.schemes.map(s => ({
+                    ...s,
+                    id: s.id || s.schemeId || s._id,
+                }));
+                setSchemes(formatted);
+                return;
+            }
+        } catch (err) {
+            console.error('Reset schemes failed:', err);
+        }
         setSchemes(seedSchemes);
     };
-    return (<SchemeContext.Provider value={{
+
+    return (
+        <SchemeContext.Provider value={{
             schemes,
+            isLoading,
             getSchemesByRole,
             addScheme,
             updateScheme,
             deleteScheme,
-            resetSchemes
+            resetSchemes,
+            reloadSchemes: loadSchemes,
         }}>
-      {children}
-    </SchemeContext.Provider>);
+            {children}
+        </SchemeContext.Provider>
+    );
 }
+
 export function useSchemes() {
     const context = useContext(SchemeContext);
     if (context === undefined) {

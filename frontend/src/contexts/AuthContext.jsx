@@ -1,91 +1,115 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { fetchApi, setAuthToken, removeAuthToken, getAuthToken } from '@/lib/api';
+
 const AuthContext = createContext(undefined);
-// Simple localStorage-based auth for demo purposes
-const USERS_STORAGE_KEY = 'yojanasetu_users';
-const CURRENT_USER_KEY = 'yojanasetu_current_user';
+
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
-    useEffect(() => {
-        // Check for existing session
-        const storedUser = localStorage.getItem(CURRENT_USER_KEY);
-        if (storedUser) {
-            try {
-                setUser(JSON.parse(storedUser));
-            }
-            catch {
-                localStorage.removeItem(CURRENT_USER_KEY);
-            }
+
+    const checkAuth = useCallback(async () => {
+        const token = getAuthToken();
+        if (!token) {
+            setUser(null);
+            setIsLoading(false);
+            return;
         }
-        setIsLoading(false);
+
+        try {
+            const data = await fetchApi('/auth/me');
+            if (data.success && data.user) {
+                setUser(data.user);
+            } else {
+                removeAuthToken();
+                setUser(null);
+            }
+        } catch {
+            removeAuthToken();
+            setUser(null);
+        } finally {
+            setIsLoading(false);
+        }
     }, []);
-    const getUsers = () => {
-        const stored = localStorage.getItem(USERS_STORAGE_KEY);
-        return stored ? JSON.parse(stored) : {};
-    };
-    const saveUsers = (users) => {
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-    };
+
+    useEffect(() => {
+        checkAuth();
+    }, [checkAuth]);
+
     const login = async (email, password) => {
-        const users = getUsers();
-        const userEntry = users[email.toLowerCase()];
-        if (!userEntry) {
-            return { success: false, error: 'No account found with this email' };
+        try {
+            const data = await fetchApi('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ email, password }),
+            });
+
+            if (data.success && data.token) {
+                setAuthToken(data.token);
+                setUser(data.user);
+                return { success: true };
+            }
+            return { success: false, error: data.message || 'Login failed' };
+        } catch (error) {
+            return { success: false, error: error.message || 'Server connection error' };
         }
-        if (userEntry.password !== password) {
-            return { success: false, error: 'Incorrect password' };
-        }
-        setUser(userEntry.user);
-        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userEntry.user));
-        return { success: true };
     };
+
     const register = async (name, email, password, role) => {
-        const users = getUsers();
-        const emailLower = email.toLowerCase();
-        if (users[emailLower]) {
-            return { success: false, error: 'An account with this email already exists' };
+        try {
+            const data = await fetchApi('/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({ name, email, password, role }),
+            });
+
+            if (data.success && data.token) {
+                setAuthToken(data.token);
+                setUser(data.user);
+                return { success: true };
+            }
+            return { success: false, error: data.message || 'Registration failed' };
+        } catch (error) {
+            return { success: false, error: error.message || 'Server connection error' };
         }
-        const newUser = {
-            id: crypto.randomUUID(),
-            name,
-            email: emailLower,
-            role,
-            createdAt: new Date().toISOString(),
-        };
-        users[emailLower] = { user: newUser, password };
-        saveUsers(users);
-        setUser(newUser);
-        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(newUser));
-        return { success: true };
     };
+
     const logout = () => {
         setUser(null);
-        localStorage.removeItem(CURRENT_USER_KEY);
+        removeAuthToken();
     };
-    const listUsers = () => {
-        const users = getUsers();
-        return Object.values(users).map(entry => ({ ...entry.user, hasProfile: !!localStorage.getItem(`yojanasetu_profile_${entry.user.id}`) }));
-    };
-    const deleteUser = (email) => {
-        const users = getUsers();
-        const emailLower = email.toLowerCase();
-        const entry = users[emailLower];
-        if (!entry) {
-            return { success: false, error: 'User not found' };
-        }
-        if (entry.user.id === user?.id) {
-            return { success: false, error: 'You cannot delete your own account' };
-        }
-        delete users[emailLower];
-        saveUsers(users);
+
+    const listUsers = async () => {
         try {
-            localStorage.removeItem(`yojanasetu_profile_${entry.user.id}`);
+            const data = await fetchApi('/auth/users');
+            if (data.success && data.users) {
+                return data.users;
+            }
+            return [];
+        } catch {
+            return [];
         }
-        catch {
-        }
-        return { success: true };
     };
-    return (<AuthContext.Provider value={{
+
+    const deleteUser = async (userIdOrEmail) => {
+        try {
+            let targetId = userIdOrEmail;
+            // If email is passed, search users list to find ID
+            if (userIdOrEmail.includes('@')) {
+                const users = await listUsers();
+                const found = users.find(u => u.email.toLowerCase() === userIdOrEmail.toLowerCase());
+                if (!found) return { success: false, error: 'User not found' };
+                targetId = found.id;
+            }
+
+            const data = await fetchApi(`/auth/users/${targetId}`, {
+                method: 'DELETE',
+            });
+            return { success: data.success, error: data.message };
+        } catch (error) {
+            return { success: false, error: error.message };
+        }
+    };
+
+    return (
+        <AuthContext.Provider value={{
             user,
             isAuthenticated: !!user,
             isLoading,
@@ -94,10 +118,13 @@ export function AuthProvider({ children }) {
             logout,
             listUsers,
             deleteUser,
+            refreshUser: checkAuth,
         }}>
-      {children}
-    </AuthContext.Provider>);
+            {children}
+        </AuthContext.Provider>
+    );
 }
+
 export function useAuth() {
     const context = useContext(AuthContext);
     if (context === undefined) {
