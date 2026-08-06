@@ -6,55 +6,55 @@
 
 @layer base {
   :root {
-    /* Clean flat palette - teal primary, amber accent, neutral grays */
-    --background: 210 20% 97%;
-    --foreground: 220 25% 12%;
+    /* Brand palette - Deep Teal (#0F6B73), Orange Accent (#F5A623), Soft Light Background (#FAFBFC) */
+    --background: 210 20% 98%;
+    --foreground: 220 25% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 12%;
+    --card-foreground: 220 25% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 12%;
+    --popover-foreground: 220 25% 11%;
 
-    /* Deep teal - trust & authority */
-    --primary: 188 75% 23%;
+    /* Deep teal (#0F6B73) - trust & authority */
+    --primary: 185 77% 25%;
     --primary-foreground: 0 0% 100%;
 
-    /* Warm amber - action & highlight */
-    --secondary: 38 92% 55%;
-    --secondary-foreground: 220 25% 12%;
-    --secondary-bright: 38 100% 64%;
+    /* Warm Orange (#F5A623) - action & highlight */
+    --secondary: 37 91% 55%;
+    --secondary-foreground: 220 25% 11%;
+    --secondary-bright: 37 100% 62%;
 
-    --muted: 214 16% 92%;
-    --muted-foreground: 220 12% 40%;
+    --muted: 214 16% 94%;
+    --muted-foreground: 220 12% 42%;
 
-    --accent: 188 40% 94%;
-    --accent-foreground: 188 75% 23%;
+    --accent: 185 35% 95%;
+    --accent-foreground: 185 77% 25%;
 
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Status colors - flat */
+    /* Status colors */
     --success: 152 55% 38%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 48%;
-    --warning-foreground: 220 25% 12%;
+    --warning: 37 91% 48%;
+    --warning-foreground: 220 25% 11%;
     --info: 205 85% 42%;
     --info-foreground: 0 0% 100%;
 
-    --border: 214 18% 88%;
-    --input: 214 18% 88%;
-    --ring: 188 75% 23%;
+    --border: 214 18% 90%;
+    --input: 214 18% 90%;
+    --ring: 185 77% 25%;
 
-    --radius: 0.75rem;
+    --radius: 1.25rem;
 
-    /* Soft flat shadows */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.04);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.04);
-    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.04);
-    --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.04);
-    --shadow-elevated: 0 20px 40px -10px rgb(0 0 0 / 0.12), 0 8px 16px -6px rgb(0 0 0 / 0.06);
+    /* Soft flat elevated shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(15 107 115 / 0.04);
+    --shadow-md: 0 4px 12px -2px rgb(15 107 115 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+    --shadow-lg: 0 12px 24px -4px rgb(15 107 115 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+    --shadow-xl: 0 24px 48px -12px rgb(15 107 115 / 0.12), 0 8px 16px -6px rgb(0 0 0 / 0.04);
+    --shadow-card: 0 2px 8px -2px rgb(15 107 115 / 0.05), 0 1px 3px 0 rgb(0 0 0 / 0.04);
+    --shadow-elevated: 0 20px 40px -10px rgb(15 107 115 / 0.15), 0 8px 16px -6px rgb(0 0 0 / 0.06);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -63,7 +63,7 @@
     --sidebar-accent: 240 4.8% 95.9%;
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 185 77% 25%;
   }
 
   .dark {
