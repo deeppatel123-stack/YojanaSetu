@@ -55,123 +55,112 @@ export default function DashboardReminders() {
 
     return (
         <DashboardLayout>
-            <div className="container mx-auto px-4 py-6 md:py-8">
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div className="container mx-auto px-4 py-6 md:py-8 max-w-5xl font-sans">
+                
+                {/* PAGE HEADER */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border/80">
                     <div>
-                        <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-2">
-                            {t('reminders.title')}
+                        <div className="flex items-center gap-2 mb-1">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold bg-teal-50 text-[#0F6B73] border border-teal-200">
+                                <Bell className="h-3.5 w-3.5" />
+                                Deadline Notifications & Alerts
+                            </span>
+                        </div>
+                        <h1 className="font-display text-3xl font-black text-foreground tracking-tight">
+                            Scheme Deadline Calendar
                         </h1>
-                        <p className="text-muted-foreground">
-                            {t('reminders.subtitle')}
+                        <p className="text-sm text-muted-foreground font-medium mt-1">
+                            Never miss an upcoming scholarship renewal or agricultural subsidy portal closing date.
                         </p>
                     </div>
-                    <Button variant="outline" className="gap-2 w-fit" onClick={loadReminders}>
-                        <RefreshCw className="h-4 w-4"/>
-                        {t('reminders.sync')}
+
+                    <Button variant="outline" className="h-10 px-4 text-xs font-bold border-border bg-white rounded-xl gap-2 shadow-xs shrink-0" onClick={loadReminders}>
+                        <RefreshCw className="h-4 w-4 text-[#0F6B73]"/>
+                        Sync Reminders
                     </Button>
                 </div>
 
-                {/* Summary Cards */}
-                <div className="grid grid-cols-3 gap-3 md:gap-4 mb-6">
-                    <div className="bg-primary/10 border border-primary/20 rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
-                        <Calendar className="h-6 w-6 md:h-8 md:w-8 text-primary"/>
+                {/* SUMMARY CARDS */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div className="bg-white border border-border/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
+                        <div className="h-11 w-11 rounded-xl bg-teal-100 text-[#0F6B73] flex items-center justify-center shrink-0">
+                            <Calendar className="h-6 w-6 text-[#0F6B73]"/>
+                        </div>
                         <div>
-                            <p className="text-xl md:text-2xl font-bold text-foreground">{upcomingCount}</p>
-                            <p className="text-xs md:text-sm text-muted-foreground">{t('reminders.upcoming')}</p>
+                            <p className="font-display text-2xl font-black text-foreground">{upcomingCount}</p>
+                            <p className="text-xs font-bold text-muted-foreground">Upcoming Deadlines</p>
                         </div>
                     </div>
-                    <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
-                        <AlertCircle className="h-6 w-6 md:h-8 md:w-8 text-destructive"/>
+
+                    <div className="bg-white border border-border/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
+                        <div className="h-11 w-11 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center shrink-0">
+                            <AlertCircle className="h-6 w-6 text-rose-600"/>
+                        </div>
                         <div>
-                            <p className="text-xl md:text-2xl font-bold text-foreground">{overdueCount}</p>
-                            <p className="text-xs md:text-sm text-muted-foreground">{t('reminders.overdue')}</p>
+                            <p className="font-display text-2xl font-black text-foreground">{overdueCount}</p>
+                            <p className="text-xs font-bold text-muted-foreground">Overdue Alerts</p>
                         </div>
                     </div>
-                    <div className="bg-muted border border-border rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
-                        <Bell className="h-6 w-6 md:h-8 md:w-8 text-muted-foreground"/>
+
+                    <div className="bg-white border border-border/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
+                        <div className="h-11 w-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                            <CheckCircle2 className="h-6 w-6 text-emerald-600"/>
+                        </div>
                         <div>
-                            <p className="text-xl md:text-2xl font-bold text-foreground">{reminders.length}</p>
-                            <p className="text-xs md:text-sm text-muted-foreground">{t('reminders.total')}</p>
+                            <p className="font-display text-2xl font-black text-foreground">{completedReminders.length}</p>
+                            <p className="text-xs font-bold text-muted-foreground">Completed Tasks</p>
                         </div>
                     </div>
                 </div>
 
-                {/* Profile Update Card */}
-                <Card className="mb-6 border-primary/20 bg-primary/5">
-                    <CardContent className="p-4 md:p-6">
-                        <div className="flex flex-col md:flex-row md:items-center gap-4">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 shrink-0">
-                                <User className="h-6 w-6 text-primary"/>
+                {/* TABS CONTAINER */}
+                <Tabs defaultValue="pending" className="space-y-6">
+                    <TabsList className="bg-white border border-border/80 p-1.5 rounded-2xl w-full sm:w-auto inline-flex h-auto gap-1">
+                        <TabsTrigger value="pending" className="rounded-xl px-4 py-2 text-xs font-bold data-[state=active]:bg-[#0F6B73] data-[state=active]:text-white transition-all">
+                            Pending & Upcoming ({pendingReminders.length})
+                        </TabsTrigger>
+                        <TabsTrigger value="completed" className="rounded-xl px-4 py-2 text-xs font-bold data-[state=active]:bg-[#0F6B73] data-[state=active]:text-white transition-all">
+                            Completed ({completedReminders.length})
+                        </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="pending" className="space-y-4">
+                        {loading ? (
+                            <div className="flex items-center justify-center py-12">
+                                <Loader2 className="h-8 w-8 animate-spin text-[#0F6B73]"/>
                             </div>
-                            <div className="flex-1">
-                                <h3 className="font-medium text-foreground mb-1">{t('reminders.profileUpdate')}</h3>
-                                <p className="text-sm text-muted-foreground">{t('reminders.profileUpdateDesc')}</p>
+                        ) : pendingReminders.length > 0 ? (
+                            <div className="grid gap-4 md:grid-cols-2">
+                                {pendingReminders.map((reminder) => (
+                                    <ReminderCard key={reminder.id || reminder._id} reminder={reminder} onComplete={handleMarkComplete}/>
+                                ))}
                             </div>
-                            <Link to="/dashboard/profile">
-                                <Button variant="outline" className="w-full md:w-auto">
-                                    {t('reminders.updateProfile')}
-                                </Button>
-                            </Link>
-                        </div>
-                    </CardContent>
-                </Card>
+                        ) : (
+                            <div className="p-12 text-center bg-white border border-border/80 rounded-3xl space-y-3">
+                                <CheckCircle2 className="h-10 w-10 text-emerald-600 mx-auto" />
+                                <h3 className="font-display font-bold text-lg text-foreground">All Deadlines Up to Date!</h3>
+                                <p className="text-xs text-muted-foreground font-medium max-w-sm mx-auto">
+                                    You have no pending application deadlines or overdue tasks.
+                                </p>
+                            </div>
+                        )}
+                    </TabsContent>
 
-                {/* Reminders Tabs */}
-                {loading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    </div>
-                ) : (
-                    <Tabs defaultValue="pending" className="w-full">
-                        <TabsList className="grid w-full max-w-md grid-cols-2 mb-6">
-                            <TabsTrigger value="pending" className="gap-2">
-                                <Bell className="h-4 w-4"/>
-                                Pending ({pendingReminders.length})
-                            </TabsTrigger>
-                            <TabsTrigger value="completed" className="gap-2">
-                                <CheckCircle2 className="h-4 w-4"/>
-                                Completed ({completedReminders.length})
-                            </TabsTrigger>
-                        </TabsList>
+                    <TabsContent value="completed" className="space-y-4">
+                        {completedReminders.length > 0 ? (
+                            <div className="grid gap-4 md:grid-cols-2">
+                                {completedReminders.map((reminder) => (
+                                    <ReminderCard key={reminder.id || reminder._id} reminder={reminder} onComplete={handleMarkComplete}/>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="p-12 text-center bg-white border border-border/80 rounded-3xl">
+                                <p className="text-xs text-muted-foreground font-medium">No completed reminders yet.</p>
+                            </div>
+                        )}
+                    </TabsContent>
+                </Tabs>
 
-                        <TabsContent value="pending" className="space-y-4">
-                            {pendingReminders.length > 0 ? (
-                                pendingReminders.map((reminder, index) => (
-                                    <div key={reminder.id || reminder._id} className="animate-fade-in" style={{ animationDelay: `${index * 100}ms` }}>
-                                        <ReminderCard reminder={reminder} onComplete={() => handleMarkComplete(reminder.id || reminder._id)}/>
-                                    </div>
-                                ))
-                            ) : (
-                                <Card>
-                                    <CardContent className="p-8 text-center">
-                                        <CheckCircle2 className="h-12 w-12 text-success mx-auto mb-4"/>
-                                        <h3 className="font-medium text-foreground mb-2">{t('reminders.allCaughtUp')}</h3>
-                                        <p className="text-sm text-muted-foreground">{t('reminders.noPending')}</p>
-                                    </CardContent>
-                                </Card>
-                            )}
-                        </TabsContent>
-
-                        <TabsContent value="completed" className="space-y-4">
-                            {completedReminders.length > 0 ? (
-                                completedReminders.map((reminder, index) => (
-                                    <div key={reminder.id || reminder._id} className="animate-fade-in opacity-70" style={{ animationDelay: `${index * 100}ms` }}>
-                                        <ReminderCard reminder={reminder} onComplete={() => { }}/>
-                                    </div>
-                                ))
-                            ) : (
-                                <Card>
-                                    <CardContent className="p-8 text-center">
-                                        <Bell className="h-12 w-12 text-muted-foreground mx-auto mb-4"/>
-                                        <h3 className="font-medium text-foreground mb-2">{t('reminders.noCompleted')}</h3>
-                                        <p className="text-sm text-muted-foreground">{t('reminders.completeToSee')}</p>
-                                    </CardContent>
-                                </Card>
-                            )}
-                        </TabsContent>
-                    </Tabs>
-                )}
             </div>
         </DashboardLayout>
     );

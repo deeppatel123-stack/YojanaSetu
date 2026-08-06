@@ -48,7 +48,7 @@ export default function Register() {
             return;
         }
         setIsLoading(true);
-        const result = await register({ name, email, password, role });
+        const result = await register(name, email, password, role);
         setIsLoading(false);
         if (result.success) {
             navigate('/dashboard');

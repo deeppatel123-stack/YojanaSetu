@@ -53,7 +53,19 @@ export function AuthProvider({ children }) {
         }
     };
 
-    const register = async (name, email, password, role) => {
+    const register = async (nameArg, emailArg, passwordArg, roleArg) => {
+        let name = nameArg;
+        let email = emailArg;
+        let password = passwordArg;
+        let role = roleArg;
+
+        if (typeof nameArg === 'object' && nameArg !== null) {
+            name = nameArg.name;
+            email = nameArg.email;
+            password = nameArg.password;
+            role = nameArg.role;
+        }
+
         try {
             const data = await fetchApi('/auth/register', {
                 method: 'POST',

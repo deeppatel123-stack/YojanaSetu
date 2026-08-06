@@ -5,7 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { mockActionSteps } from '@/lib/mockData';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { fetchApi } from '@/lib/api';
-import { CheckCircle2, Clock, PlayCircle, Loader2 } from 'lucide-react';
+import { CheckCircle2, Clock, PlayCircle, Loader2, ClipboardList, Shield } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 export default function DashboardActionPlan() {
@@ -56,59 +56,70 @@ export default function DashboardActionPlan() {
 
     return (
         <DashboardLayout>
-            <div className="container mx-auto px-4 py-6 md:py-8">
-                {/* Header */}
-                <div className="mb-6">
-                    <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-2">
-                        {t('actionPlan.title')}
-                    </h1>
-                    <p className="text-muted-foreground">
-                        {t('actionPlan.subtitle')}
-                    </p>
+            <div className="container mx-auto px-4 py-6 md:py-8 max-w-5xl font-sans">
+                
+                {/* PAGE HEADER */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border/80">
+                    <div>
+                        <div className="flex items-center gap-2 mb-1">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold bg-teal-50 text-[#0F6B73] border border-teal-200">
+                                <ClipboardList className="h-3.5 w-3.5" />
+                                Action Plan Roadmap
+                            </span>
+                        </div>
+                        <h1 className="font-display text-3xl font-black text-foreground tracking-tight">
+                            Application Task Manager
+                        </h1>
+                        <p className="text-sm text-muted-foreground font-medium mt-1">
+                            Track required certificate verification, land records, Aadhaar-bank seeding, and portal submission steps.
+                        </p>
+                    </div>
                 </div>
 
-                {/* Progress Overview */}
-                <Card className="mb-6">
-                    <CardContent className="p-6">
-                        <div className="flex flex-col md:flex-row md:items-center gap-6">
-                            <div className="flex-1">
-                                <div className="flex items-center justify-between mb-2">
-                                    <h3 className="font-medium text-foreground">{t('actionPlan.progress')}</h3>
-                                    <span className="text-sm text-muted-foreground">
-                                        {t('actionPlan.stepsCompleted')
-                                            .replace('{completed}', String(completedCount))
-                                            .replace('{total}', String(steps.length))}
+                {/* PROGRESS OVERVIEW CARD */}
+                <Card className="bg-white border border-border/80 rounded-2xl p-6 mb-8 shadow-xs">
+                    <CardContent className="p-0 space-y-4">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div className="flex-1 space-y-2">
+                                <div className="flex items-center justify-between">
+                                    <h3 className="font-display font-bold text-sm text-foreground">Overall Completion Progress</h3>
+                                    <span className="text-xs font-extrabold text-[#0F6B73] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                                        {completedCount} of {steps.length} Steps Completed ({progressPercentage}%)
                                     </span>
                                 </div>
-                                <Progress value={progressPercentage} className="h-3"/>
+                                <div className="h-2.5 bg-[#FAFBFC] rounded-full overflow-hidden border border-border/80">
+                                    <div className="h-full bg-[#0F6B73] rounded-full transition-all duration-300" style={{ width: `${progressPercentage}%` }} />
+                                </div>
                             </div>
 
-                            <div className="flex items-center gap-4 md:gap-6">
-                                <div className="flex items-center gap-2">
-                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-success/10">
-                                        <CheckCircle2 className="h-4 w-4 text-success"/>
+                            <div className="flex items-center gap-6 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-border/70">
+                                <div className="flex items-center gap-2.5">
+                                    <div className="h-9 w-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                                        <CheckCircle2 className="h-5 w-5 text-emerald-600"/>
                                     </div>
                                     <div>
-                                        <p className="text-lg font-bold text-foreground">{completedCount}</p>
-                                        <p className="text-xs text-muted-foreground">{t('actionPlan.completed')}</p>
+                                        <p className="font-display text-lg font-black text-foreground">{completedCount}</p>
+                                        <p className="text-[11px] font-bold text-muted-foreground">Completed</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-                                        <PlayCircle className="h-4 w-4 text-primary"/>
+
+                                <div className="flex items-center gap-2.5">
+                                    <div className="h-9 w-9 rounded-xl bg-[#0F6B73]/10 text-[#0F6B73] flex items-center justify-center">
+                                        <PlayCircle className="h-5 w-5"/>
                                     </div>
                                     <div>
-                                        <p className="text-lg font-bold text-foreground">{inProgressCount}</p>
-                                        <p className="text-xs text-muted-foreground">{t('actionPlan.inProgress')}</p>
+                                        <p className="font-display text-lg font-black text-foreground">{inProgressCount}</p>
+                                        <p className="text-[11px] font-bold text-muted-foreground">In Progress</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
-                                        <Clock className="h-4 w-4 text-muted-foreground"/>
+
+                                <div className="flex items-center gap-2.5">
+                                    <div className="h-9 w-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center">
+                                        <Clock className="h-5 w-5 text-[#F5A623]"/>
                                     </div>
                                     <div>
-                                        <p className="text-lg font-bold text-foreground">{pendingCount}</p>
-                                        <p className="text-xs text-muted-foreground">{t('actionPlan.pending')}</p>
+                                        <p className="font-display text-lg font-black text-foreground">{pendingCount}</p>
+                                        <p className="text-[11px] font-bold text-muted-foreground">Pending</p>
                                     </div>
                                 </div>
                             </div>
@@ -116,20 +127,24 @@ export default function DashboardActionPlan() {
                     </CardContent>
                 </Card>
 
-                {/* Action Steps */}
+                {/* TIMELINE STEPS */}
                 {loading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <div className="flex items-center justify-center py-16">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#0F6B73]"/>
                     </div>
                 ) : (
                     <div className="space-y-4">
                         {steps.map((step, index) => (
-                            <div key={step.id || step._id} className="animate-fade-in" style={{ animationDelay: `${index * 100}ms` }}>
-                                <ActionStepCard step={step} onStatusChange={(id, newStatus) => handleStatusChange(id, newStatus)}/>
-                            </div>
+                            <ActionStepCard 
+                                key={step.id || step._id} 
+                                step={step} 
+                                index={index} 
+                                onStatusChange={handleStatusChange}
+                            />
                         ))}
                     </div>
                 )}
+
             </div>
         </DashboardLayout>
     );
