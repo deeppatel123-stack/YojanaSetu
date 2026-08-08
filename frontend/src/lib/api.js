@@ -13,17 +13,27 @@ export async function fetchApi(endpoint, options = {}) {
     ...options.headers,
   };
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
+
   const config = {
     ...options,
     headers,
+    signal: options.signal || controller.signal,
   };
 
-  const response = await fetch(`/api${endpoint}`, config);
-  const data = await response.json().catch(() => ({}));
+  try {
+    const response = await fetch(`/api${endpoint}`, config);
+    clearTimeout(timeoutId);
+    const data = await response.json().catch(() => ({}));
 
-  if (!response.ok) {
-    throw new Error(data.message || `Request failed with status ${response.status}`);
+    if (!response.ok) {
+      throw new Error(data.message || `Request failed with status ${response.status}`);
+    }
+
+    return data;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    throw err;
   }
-
-  return data;
 }

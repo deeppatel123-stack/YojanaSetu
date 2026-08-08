@@ -174,6 +174,7 @@ export default function DashboardSchemes() {
                 {selectedScheme && (
                     <SchemeDetailModal 
                         scheme={selectedScheme} 
+                        open={!!selectedScheme}
                         isOpen={!!selectedScheme} 
                         onClose={() => setSelectedScheme(null)}
                     />

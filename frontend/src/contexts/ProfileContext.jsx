@@ -5,10 +5,20 @@ import { fetchApi } from '@/lib/api';
 
 const ProfileContext = createContext(undefined);
 
-const isCompleteData = (p) => Boolean(p && p.age && p.gender && p.state && p.incomeRange && p.occupation && p.category && p.education && p.familyStatus);
+const isCompleteData = (p) => Boolean(
+    p && 
+    p.age && 
+    p.gender && 
+    p.state && 
+    p.incomeRange && 
+    p.occupation && 
+    p.category && 
+    p.education && 
+    p.familyStatus
+);
 
 export function ProfileProvider({ children }) {
-    const { user, isAuthenticated } = useAuth();
+    const { isAuthenticated } = useAuth();
     const [profile, setProfile] = useState(defaultProfile);
     const [currentStep, setCurrentStep] = useState(0);
     const [showSummary, setShowSummary] = useState(false);
@@ -25,10 +35,14 @@ export function ProfileProvider({ children }) {
         setIsLoadingProfile(true);
         try {
             const data = await fetchApi('/profile');
-            if (data.success && data.profile) {
+            if (data && data.success && data.profile) {
                 const fetched = data.profile;
-                setProfile(prev => ({ ...prev, ...fetched }));
-                setShowSummary(isCompleteData(fetched));
+                const merged = { ...defaultProfile, ...fetched };
+                setProfile(merged);
+                setShowSummary(isCompleteData(merged));
+            } else {
+                setProfile(defaultProfile);
+                setShowSummary(false);
             }
         } catch {
             setProfile(defaultProfile);
@@ -55,11 +69,11 @@ export function ProfileProvider({ children }) {
                     method: 'PUT',
                     body: JSON.stringify(profile),
                 });
-                if (data.success && data.profile) {
+                if (data && data.success && data.profile) {
                     setProfile(prev => ({ ...prev, ...data.profile }));
                 }
             } catch (err) {
-                console.error('Failed to save profile to server:', err);
+                console.error('Failed to save profile:', err);
             }
         }
         setShowSummary(true);

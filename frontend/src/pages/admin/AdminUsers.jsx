@@ -1,12 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { AdminLayout } from '@/components/layout/AdminLayout';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Users, GraduationCap, Wheat, ShieldCheck, Trash2, Search, Mail, AlertCircle, Loader2, Shield } from 'lucide-react';
+import { Users, Search, Trash2, GraduationCap, Wheat, ShieldCheck, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function AdminUsers() {
     const { listUsers, deleteUser } = useAuth();
@@ -14,9 +14,9 @@ export default function AdminUsers() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
-    const [error, setError] = useState('');
+    const [deletingId, setDeletingId] = useState(null);
 
-    const refresh = useCallback(async () => {
+    const loadUserData = async () => {
         setLoading(true);
         try {
             const data = await listUsers();
@@ -26,51 +26,49 @@ export default function AdminUsers() {
         } finally {
             setLoading(false);
         }
-    }, [listUsers]);
+    };
 
     useEffect(() => {
-        refresh();
-    }, [refresh]);
+        let mounted = true;
+        const init = async () => {
+            try {
+                const data = await listUsers();
+                if (mounted) {
+                    setUsers(Array.isArray(data) ? data : []);
+                }
+            } catch {
+                if (mounted) setUsers([]);
+            } finally {
+                if (mounted) setLoading(false);
+            }
+        };
+        init();
+        return () => { mounted = false; };
+    }, []);
 
-    const handleDelete = async (idOrEmail) => {
-        setError('');
-        const result = await deleteUser(idOrEmail);
-        if (!result.success) {
-            setError(result.error || 'Failed to delete user');
-        } else {
-            await refresh();
+    const handleDelete = async (userObj) => {
+        if (!window.confirm(`Are you sure you want to delete user ${userObj.name || userObj.email}?`)) {
+            return;
+        }
+
+        setDeletingId(userObj.id || userObj._id);
+        try {
+            await deleteUser(userObj.id || userObj._id || userObj.email);
+            setUsers(prev => prev.filter(u => (u.id || u._id) !== (userObj.id || userObj._id)));
+        } catch (err) {
+            console.error('Delete user error:', err);
+        } finally {
+            setDeletingId(null);
         }
     };
 
-    const filtered = users.filter(u => 
-        (u.name && u.name.toLowerCase().includes(search.toLowerCase())) || 
-        (u.email && u.email.toLowerCase().includes(search.toLowerCase()))
-    );
-
-    const roleBadge = (role) => {
-        if (role === 'student') {
-            return (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold bg-teal-50 text-[#0F6B73] border border-teal-200">
-                    <GraduationCap className="h-3.5 w-3.5" />
-                    Student
-                </span>
-            );
-        }
-        if (role === 'farmer') {
-            return (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200">
-                    <Wheat className="h-3.5 w-3.5 text-[#F5A623]" />
-                    Farmer
-                </span>
-            );
-        }
-        return (
-            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold bg-[#083337] text-white">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#F5A623]" />
-                Admin Officer
-            </span>
-        );
-    };
+    const filteredUsers = users.filter(u => {
+        const query = search.toLowerCase();
+        const name = (u.name || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        const role = (u.role || '').toLowerCase();
+        return name.includes(query) || email.includes(query) || role.includes(query);
+    });
 
     return (
         <AdminLayout>
@@ -86,92 +84,95 @@ export default function AdminUsers() {
                             </span>
                         </div>
                         <h1 className="font-display text-3xl font-black text-foreground tracking-tight">
-                            User Management
+                            Registered Citizens & Officers
                         </h1>
                         <p className="text-sm text-muted-foreground font-medium mt-1">
-                            View registered Students, Farmers, and Admin Officers across the platform.
+                            Manage student and farmer user accounts, verify profile completion, and perform user deletion.
                         </p>
                     </div>
 
-                    {/* SEARCH INPUT */}
-                    <div className="relative w-full sm:w-80 shrink-0">
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#0F6B73]" />
+                    <div className="relative w-full sm:w-72">
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
-                            type="search" 
-                            placeholder={t('admin.searchUsers')} 
-                            value={search} 
-                            onChange={(e) => setSearch(e.target.value)} 
-                            className="pl-10 h-10 border-border bg-white text-xs font-medium rounded-xl focus-visible:ring-1 focus-visible:ring-[#0F6B73]"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search by name, email, role..."
+                            className="pl-9 h-10 border-border bg-white text-xs font-medium rounded-xl focus-visible:ring-1 focus-visible:ring-[#0F6B73]"
                         />
                     </div>
                 </div>
 
-                {error && (
-                    <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded-xl text-xs font-bold border border-destructive/20 mb-6">
-                        <AlertCircle className="h-4 w-4 shrink-0"/>
-                        {error}
-                    </div>
-                )}
+                {/* USERS TABLE */}
+                <Card className="bg-white border border-border/80 rounded-3xl p-6 shadow-xs space-y-4">
+                    {loading ? (
+                        <div className="flex items-center justify-center py-16">
+                            <Loader2 className="h-8 w-8 animate-spin text-[#0F6B73]" />
+                        </div>
+                    ) : filteredUsers.length === 0 ? (
+                        <div className="text-center py-12 space-y-3">
+                            <Users className="h-10 w-10 text-muted-foreground mx-auto opacity-50" />
+                            <p className="text-sm font-extrabold text-foreground">No registered users found</p>
+                            <p className="text-xs text-muted-foreground">Try adjusting your search filter.</p>
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-border/70 text-[11px] font-extrabold text-muted-foreground uppercase">
+                                        <th className="py-3 px-4">User Name</th>
+                                        <th className="py-3 px-4">Email Address</th>
+                                        <th className="py-3 px-4">Role</th>
+                                        <th className="py-3 px-4">Profile Status</th>
+                                        <th className="py-3 px-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border/60 text-xs font-medium">
+                                    {filteredUsers.map((u) => {
+                                        const userId = u.id || u._id || u.email;
+                                        const isDeleting = deletingId === userId;
+                                        const isStudent = u.role === 'student';
+                                        const isAdmin = u.role === 'admin';
 
-                {/* USER TABLE */}
-                <Card className="bg-white border border-border/80 rounded-2xl shadow-xs overflow-hidden">
-                    <CardContent className="p-0">
-                        {loading ? (
-                            <div className="flex items-center justify-center py-16">
-                                <Loader2 className="h-8 w-8 animate-spin text-[#0F6B73]" />
-                            </div>
-                        ) : (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-xs text-left">
-                                    <thead>
-                                        <tr className="border-b border-border/80 bg-[#FAFBFC] text-muted-foreground font-bold uppercase tracking-wider">
-                                            <th className="px-5 py-3.5">{t('admin.users.name')}</th>
-                                            <th className="px-5 py-3.5">{t('admin.users.email')}</th>
-                                            <th className="px-5 py-3.5">{t('admin.users.role')}</th>
-                                            <th className="px-5 py-3.5">{t('admin.users.profile')}</th>
-                                            <th className="px-5 py-3.5">{t('admin.users.joined')}</th>
-                                            <th className="px-5 py-3.5 text-right">{t('admin.users.actions')}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border/60">
-                                        {filtered.map((user) => (
-                                            <tr key={user._id || user.id || user.email} className="hover:bg-[#FAFBFC] transition-colors">
-                                                <td className="px-5 py-4 font-display font-bold text-foreground">
-                                                    {user.name || 'Unnamed User'}
+                                        return (
+                                            <tr key={userId} className="hover:bg-[#FAFBFC] transition-colors">
+                                                <td className="py-3.5 px-4 font-bold text-foreground">
+                                                    {u.name || 'Citizen'}
                                                 </td>
-                                                <td className="px-5 py-4 text-muted-foreground font-medium">
-                                                    {user.email}
+                                                <td className="py-3.5 px-4 text-muted-foreground">
+                                                    {u.email}
                                                 </td>
-                                                <td className="px-5 py-4">
-                                                    {roleBadge(user.role)}
-                                                </td>
-                                                <td className="px-5 py-4">
-                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${user.profileComplete ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
-                                                        {user.profileComplete ? 'Complete' : 'Basic'}
+                                                <td className="py-3.5 px-4">
+                                                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${isAdmin ? 'bg-slate-900 text-white border-slate-900' : isStudent ? 'bg-teal-50 text-[#0F6B73] border-teal-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
+                                                        {isAdmin ? <ShieldCheck className="h-3 w-3" /> : isStudent ? <GraduationCap className="h-3 w-3" /> : <Wheat className="h-3 w-3" />}
+                                                        <span className="capitalize">{u.role || 'student'}</span>
                                                     </span>
                                                 </td>
-                                                <td className="px-5 py-4 text-muted-foreground font-medium">
-                                                    {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
+                                                <td className="py-3.5 px-4">
+                                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800">
+                                                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Active
+                                                    </span>
                                                 </td>
-                                                <td className="px-5 py-4 text-right">
-                                                    {user.role !== 'admin' && (
+                                                <td className="py-3.5 px-4 text-right">
+                                                    {!isAdmin && (
                                                         <Button 
                                                             variant="ghost" 
                                                             size="sm" 
-                                                            onClick={() => handleDelete(user._id || user.id || user.email)} 
-                                                            className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10 rounded-xl"
+                                                            disabled={isDeleting}
+                                                            onClick={() => handleDelete(u)} 
+                                                            className="h-8 px-2 text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg gap-1"
                                                         >
-                                                            <Trash2 className="h-4 w-4" />
+                                                            {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                                                            Delete
                                                         </Button>
                                                     )}
                                                 </td>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </CardContent>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </Card>
 
             </div>
